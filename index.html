@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PixelStore – Oyun Mağazası</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg px-4">
+      <a class="navbar-brand" href="#">
+        <i class="bi bi-controller me-2"></i>PixelStore
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navMenu"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showSection('store')"
+              >Mağaza</a
+            >
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showSection('catalog')"
+              >Katalog</a
+            >
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showSection('admin')"
+              >Ürün Ekle</a
+            >
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <div class="search-wrap">
+            <i class="bi bi-search search-icon"></i>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Oyun ara..."
+              oninput="filterProducts()"
+            />
+          </div>
+          <button
+            class="theme-btn"
+            onclick="toggleTheme()"
+            title="Tema değiştir"
+          >
+            <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+          </button>
+          <button class="auth-btn" onclick="showSection('auth')">
+            <i class="bi bi-person-circle me-1"></i>
+            <span id="authLabel">Giriş Yap</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container-fluid px-4 py-4">
+      <section id="section-store">
+        <div class="section-header mb-4">
+          <h2>Öne Çıkan Oyunlar</h2>
+          <p class="subtitle">En yeni ve popüler oyunlar seni bekliyor</p>
+        </div>
+        <div
+          class="filter-bar mb-4 d-flex flex-wrap gap-2"
+          id="filterBarStore"
+        ></div>
+        <div class="row g-4" id="productGrid"></div>
+        <div id="noResults" class="no-results d-none">
+          <i class="bi bi-search fs-1 mb-3"></i>
+          <p>Arama sonucu bulunamadı.</p>
+        </div>
+      </section>
+
+      <section id="section-catalog" class="d-none">
+        <div class="section-header mb-4">
+          <h2>Oyun Kataloğu</h2>
+          <p class="subtitle">Tüm oyunları listele ve filtrele</p>
+        </div>
+        <div
+          class="filter-bar mb-4 d-flex flex-wrap gap-2"
+          id="filterBarCatalog"
+        ></div>
+        <div class="table-wrap">
+          <table class="table catalog-table">
+            <thead>
+              <tr>
+                <th>Oyun</th>
+                <th>Kategori</th>
+                <th>Platform</th>
+                <th>Fiyat</th>
+                <th>Stok</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="catalogBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="section-admin" class="d-none">
+        <div class="section-header mb-4">
+          <h2>Ürün Yönetimi</h2>
+          <p class="subtitle">Yeni oyun ekle veya mevcut oyunları sil</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="card-panel">
+              <h5 class="mb-4">
+                <i class="bi bi-plus-circle me-2"></i>Yeni Oyun Ekle
+              </h5>
+              <div class="mb-3">
+                <label class="form-label">Oyun Adı</label>
+                <input
+                  type="text"
+                  id="pName"
+                  class="form-control custom-input"
+                  placeholder="Örn: Cyberpunk 2077"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <select id="pCategory" class="form-select custom-input">
+                  <option value="">Seç...</option>
+                  <option>Aksiyon</option>
+                  <option>RPG</option>
+                  <option>Strateji</option>
+                  <option>Spor</option>
+                  <option>Macera</option>
+                  <option>Korku</option>
+                  <option>Yarış</option>
+                  <option>Bulmaca</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Platform</label>
+                <select id="pPlatform" class="form-select custom-input">
+                  <option value="">Seç...</option>
+                  <option>PC</option>
+                  <option>PlayStation</option>
+                  <option>Xbox</option>
+                  <option>Nintendo Switch</option>
+                  <option>Mobil</option>
+                </select>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <label class="form-label">Fiyat (₺)</label>
+                  <input
+                    type="number"
+                    id="pPrice"
+                    class="form-control custom-input"
+                    placeholder="0.00"
+                    min="0"
+                  />
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Stok</label>
+                  <input
+                    type="number"
+                    id="pStock"
+                    class="form-control custom-input"
+                    placeholder="0"
+                    min="0"
+                  />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Açıklama</label>
+                <textarea
+                  id="pDesc"
+                  class="form-control custom-input"
+                  rows="3"
+                  placeholder="Oyun hakkında kısa bilgi..."
+                ></textarea>
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Görsel URL (opsiyonel)</label>
+                <input
+                  type="text"
+                  id="pImage"
+                  class="form-control custom-input"
+                  placeholder="https://..."
+                />
+              </div>
+              <button class="btn-primary-custom w-100" onclick="addProduct()">
+                <i class="bi bi-plus-lg me-2"></i>Oyunu Ekle
+              </button>
+              <div id="addAlert" class="alert-msg d-none mt-3"></div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="card-panel">
+              <h5 class="mb-4">
+                <i class="bi bi-list-ul me-2"></i>Mevcut Oyunlar (<span
+                  id="productCount"
+                  >0</span
+                >)
+              </h5>
+              <div id="adminList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-auth" class="d-none">
+        <div class="auth-container">
+          <div class="auth-card">
+            <div class="auth-tabs mb-4">
+              <button
+                class="auth-tab active"
+                id="tabLogin"
+                onclick="switchAuthTab('login')"
+              >
+                Giriş Yap
+              </button>
+              <button
+                class="auth-tab"
+                id="tabRegister"
+                onclick="switchAuthTab('register')"
+              >
+                Üye Ol
+              </button>
+            </div>
+
+            <div id="loginForm">
+              <h4 class="mb-4 text-center">Hoş Geldin</h4>
+              <div class="mb-3">
+                <label class="form-label">E-posta</label>
+                <input
+                  type="email"
+                  id="loginEmail"
+                  class="form-control custom-input"
+                  placeholder="ornek@mail.com"
+                />
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Şifre</label>
+                <div class="pass-wrap">
+                  <input
+                    type="password"
+                    id="loginPass"
+                    class="form-control custom-input"
+                    placeholder="••••••••"
+                  />
+                  <i
+                    class="bi bi-eye pass-toggle"
+                    onclick="togglePass('loginPass', this)"
+                  ></i>
+                </div>
+              </div>
+              <button
+                class="btn-primary-custom w-100 mb-3"
+                onclick="handleLogin()"
+              >
+                Giriş Yap
+              </button>
+              <div id="loginAlert" class="alert-msg d-none"></div>
+              <p class="text-center mt-3 small">
+                Hesabın yok mu?
+                <a
+                  href="#"
+                  onclick="switchAuthTab('register')"
+                  class="link-accent"
+                  >Üye ol</a
+                >
+              </p>
+            </div>
+
+            <div id="registerForm" class="d-none">
+              <h4 class="mb-4 text-center">Hesap Oluştur</h4>
+              <div class="mb-3">
+                <label class="form-label">Ad Soyad</label>
+                <input
+                  type="text"
+                  id="regName"
+                  class="form-control custom-input"
+                  placeholder="Adın Soyadın"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">E-posta</label>
+                <input
+                  type="email"
+                  id="regEmail"
+                  class="form-control custom-input"
+                  placeholder="ornek@mail.com"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Şifre</label>
+                <div class="pass-wrap">
+                  <input
+                    type="password"
+                    id="regPass"
+                    class="form-control custom-input"
+                    placeholder="En az 6 karakter"
+                  />
+                  <i
+                    class="bi bi-eye pass-toggle"
+                    onclick="togglePass('regPass', this)"
+                  ></i>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Şifre Tekrar</label>
+                <div class="pass-wrap">
+                  <input
+                    type="password"
+                    id="regPass2"
+                    class="form-control custom-input"
+                    placeholder="Şifreni tekrar gir"
+                  />
+                  <i
+                    class="bi bi-eye pass-toggle"
+                    onclick="togglePass('regPass2', this)"
+                  ></i>
+                </div>
+              </div>
+              <button
+                class="btn-primary-custom w-100 mb-3"
+                onclick="handleRegister()"
+              >
+                Üye Ol
+              </button>
+              <div id="registerAlert" class="alert-msg d-none"></div>
+              <p class="text-center mt-3 small">
+                Zaten hesabın var mı?
+                <a href="#" onclick="switchAuthTab('login')" class="link-accent"
+                  >Giriş yap</a
+                >
+              </p>
+            </div>
+
+            <div id="profileView" class="d-none text-center">
+              <div class="profile-avatar mb-3">
+                <i class="bi bi-person-check-fill"></i>
+              </div>
+              <h5 id="profileName"></h5>
+              <p class="small text-muted" id="profileEmail"></p>
+              <hr class="my-4" />
+              <button
+                class="btn-secondary-custom w-100"
+                onclick="handleLogout()"
+              >
+                <i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer mt-5">
+      <div
+        class="container-fluid px-4 d-flex flex-wrap justify-content-between align-items-center"
+      >
+        <span><i class="bi bi-controller me-2"></i>PixelStore © 2025</span>
+        <span class="small text-muted">Tüm hakları saklıdır.</span>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
